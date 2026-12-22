@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>C++ Practice IDE</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --panel: #0e1421;
+      --panel-2: #0a0f18;
+      --border: #22304a;
+      --text: #e8edf6;
+      --muted: #8b98ad;
+      --accent: #4a72d8;
+      --accent-2: #6187e6;
+      --success: #2f9d68;
+      --danger: #c95353;
+      --radius: 14px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at top right, rgba(74, 114, 216, 0.14), transparent 28%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    .app {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 14px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(74, 114, 216, 0.24), rgba(74, 114, 216, 0.08));
+      border: 1px solid rgba(97, 135, 230, 0.34);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #dbe5ff;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.1;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .icon-button {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px 0;
+    }
+
+    .tab {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--muted);
+      border-radius: 11px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .tab.active {
+      background: var(--panel);
+      color: var(--text);
+      border-color: #3b5688;
+      box-shadow: var(--shadow);
+    }
+
+    .panels {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel {
+      position: absolute;
+      inset: 0;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      overflow: auto;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    .panel-editor {
+      overflow: hidden;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 12px;
+      outline: none;
+      font-size: 15px;
+    }
+
+    .field input:focus,
+    .field textarea:focus,
+    textarea:focus {
+      border-color: #4a6db7;
+      box-shadow: 0 0 0 3px rgba(74, 114, 216, 0.14);
+    }
+
+    .editor-shell {
+      flex: 1;
+      min-height: 240px;
+      display: flex;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--panel-2);
+      box-shadow: var(--shadow);
+    }
+
+    .gutter {
+      width: 56px;
+      padding: 12px 10px 12px 8px;
+      text-align: right;
+      color: #5d6d88;
+      background: rgba(255, 255, 255, 0.02);
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .code-area {
+      flex: 1;
+      border: 0;
+      resize: none;
+      background: transparent;
+      color: #dbe7ff;
+      padding: 12px;
+      outline: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .panel-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-toolbar h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .item-left {
+      min-width: 0;
+    }
+
+    .item-title {
+      font-weight: 650;
+      margin-bottom: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-meta {
+      color: var(--muted);
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      font-weight: 650;
+      font-size: 14px;
+    }
+
+    .button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .button.small {
+      padding: 9px 11px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    .button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+    }
+
+    .button.secondary {
+      background: #1d2840;
+      color: var(--text);
+      border: 1px solid #33456a;
+    }
+
+    .button.ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .button.danger {
+      background: rgba(201, 83, 83, 0.12);
+      color: #ffb3b3;
+      border: 1px solid rgba(201, 83, 83, 0.3);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      background: var(--panel);
+    }
+
+    .statusbar {
+      padding: 8px 12px calc(9px + env(safe-area-inset-bottom));
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font-size: 12px;
+      background: var(--panel-2);
+    }
+
+    .output-box {
+      flex: 1;
+      min-height: 190px;
+      margin: 0;
+      padding: 13px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #05080d;
+      color: #d7e5ff;
+      overflow: auto;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .output-box.ok {
+      border-color: rgba(47, 157, 104, 0.45);
+    }
+
+    .output-box.err {
+      border-color: rgba(201, 83, 83, 0.5);
+    }
+
+    .empty {
+      padding: 18px;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(3, 6, 12, 0.66);
+      backdrop-filter: blur(6px);
+      z-index: 40;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      width: min(560px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 98px;
+      z-index: 60;
+      background: #111a2b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+      max-width: min(92vw, 560px);
+      font-size: 14px;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    @media (min-width: 760px) {
+      .app {
+        max-width: 1160px;
+        margin: 0 auto;
+        width: 100%;
+        border-left: 1px solid rgba(255, 255, 255, 0.06);
+        border-right: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .actions {
+        grid-template-columns: 180px 140px 140px;
+        justify-content: start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">C++</div>
+        <div>
+          <h1>C++ Practice IDE</h1>
+          <p>Editor, snippet, dan runner</p>
+        </div>
+      </div>
+      <button id="settingsBtn" class="icon-button">Pengaturan</button>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="editor">Editor</button>
+      <button class="tab" data-tab="files">Snippet</button>
+      <button class="tab" data-tab="console">Konsol</button>
+    </nav>
+
+    <main class="panels">
+      <section id="panel-editor" class="panel panel-editor active">
+        <div class="form-grid">
+          <div class="field">
+            <label for="title">Judul</label>
+            <input id="title" placeholder="Contoh: latihan perulangan" />
+          </div>
+          <div class="field">
+            <label for="tags">Tag</label>
+            <input id="tags" placeholder="Contoh: basic, loop" />
+          </div>
+        </div>
+
+        <div class="editor-shell">
+          <div id="gutter" class="gutter">1</div>
+          <textarea id="code" class="code-area" wrap="off" spellcheck="false" placeholder="// Tulis kode C++ di sini"></textarea>
+        </div>
+
+        <div class="hint">
+          Tab akan memasukkan dua spasi. Input stdin dan output berada di tab Konsol.
+        </div>
+      </section>
+
+      <section id="panel-files" class="panel">
+        <div class="panel-toolbar">
+          <h2>Snippet tersimpan</h2>
+          <button id="refreshListBtn" class="button ghost small">Muat ulang</button>
+        </div>
+        <div id="snippetList" class="list"></div>
+      </section>
+
+      <section id="panel-console" class="panel">
+        <div class="field">
+          <label for="stdin">Input stdin</label>
+          <textarea id="stdin" rows="5" placeholder="Opsional. Isi jika program membutuhkan input."></textarea>
+        </div>
+
+        <div class="panel-toolbar">
+          <h2>Output</h2>
+          <button id="clearOutputBtn" class="button ghost small">Bersihkan</button>
+        </div>
+
+        <pre id="output" class="output-box">Output akan muncul di sini.</pre>
+      </section>
+    </main>
+
+    <footer class="actions">
+      <button id="runBtn" class="button primary">Jalankan</button>
+      <button id="saveBtn" class="button secondary">Simpan</button>
+      <button id="newBtn" class="button ghost">Baru</button>
+    </footer>
+
+    <div id="statusBar" class="statusbar">Siap.</div>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Pengaturan</h2>
+        <button id="closeSettingsBtn" class="icon-button">Tutup</button>
+      </div>
+
+      <div class="field">
+        <label for="apiUrlInput">URL Web App Apps Script</label>
+        <input id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+
+      <div class="field">
+        <label for="apiTokenInput">Token API</label>
+        <input id="apiTokenInput" placeholder="Opsional. Isi hanya jika backend memakai token." />
+      </div>
+
+      <div class="modal-actions">
+        <button id="testConnectionBtn" class="button ghost">Tes koneksi</button>
+        <button id="saveSettingsBtn" class="button primary">Simpan pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbx8TZ0aMY7IitGa6IBc4eGnVDLMbzwPoqsXKSEK66kmV79RlQuGxDupOIAkC-yfsAZd/exec";
+
+    const state = {
+      snippets: [],
+      currentId: null,
+      activeTab: "editor"
+    };
+
+    const DEFAULT_CODE = `#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "Halo C++" << endl;
+    return 0;
+}
+`;
+
+    document.addEventListener("DOMContentLoaded", init);
+
+    function init() {
+      bindTabs();
+      bindActions();
+      bindSettings();
+      bindEditor();
+
+      const code = document.getElementById("code");
+
+      if (!code.value) {
+        code.value = DEFAULT_CODE;
+      }
+
+      updateLineNumbers();
+      renderSnippets();
+
+      const apiUrl = getApiUrl();
+
+      if (!apiUrl) {
+        setStatus("API belum diatur. Buka Pengaturan untuk mengisi URL Apps Script.");
+      } else {
+        loadSnippets(true);
+      }
+    }
+
+    function bindTabs() {
+      document.querySelectorAll(".tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          setTab(tab.dataset.tab);
+        });
+      });
+    }
+
+    function setTab(name) {
+      state.activeTab = name;
+
+      document.querySelectorAll(".tab").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.tab === name);
+      });
+
+      document.querySelectorAll(".panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === "panel-" + name);
+      });
+    }
+
+    function bindActions() {
+      document.getElementById("runBtn").addEventListener("click", runCurrent);
+      document.getElementById("saveBtn").addEventListener("click", saveCurrent);
+      document.getElementById("newBtn").addEventListener("click", newSnippet);
+      document.getElementById("refreshListBtn").addEventListener("click", () => loadSnippets(false));
+      document.getElementById("clearOutputBtn").addEventListener("click", clearOutput);
+    }
+
+    function bindSettings() {
+      const backdrop = document.getElementById("modalBackdrop");
+
+      document.getElementById("settingsBtn").addEventListener("click", openSettings);
+      document.getElementById("closeSettingsBtn").addEventListener("click", closeSettings);
+
+      backdrop.addEventListener("click", (event) => {
+        if (event.target === backdrop) {
+          closeSettings();
+        }
+      });
+
+      document.getElementById("saveSettingsBtn").addEventListener("click", saveSettings);
+      document.getElementById("testConnectionBtn").addEventListener("click", testConnection);
+    }
+
+    function bindEditor() {
+      const code = document.getElementById("code");
+      const gutter = document.getElementById("gutter");
+
+      code.addEventListener("input", updateLineNumbers);
+      code.addEventListener("scroll", () => {
+        gutter.scrollTop = code.scrollTop;
+      });
+
+      code.addEventListener("keydown", (event) => {
+        if (event.key === "Tab") {
+          event.preventDefault();
+          const start = code.selectionStart;
+          const end = code.selectionEnd;
+          code.setRangeText("  ", start, end, "end");
+          updateLineNumbers();
+        }
+      });
+    }
+
+    function updateLineNumbers() {
+      const code = document.getElementById("code");
+      const gutter = document.getElementById("gutter");
+      const lines = code.value.split("\n").length;
+
+      gutter.textContent = Array.from({ length: lines }, (_, i) => i + 1).join("\n");
+      gutter.scrollTop = code.scrollTop;
+    }
+
+    function getApiUrl() {
+      const stored = localStorage.getItem("cpp_ide_api_url");
+
+      if (stored && stored.trim()) {
+        return stored.trim();
+      }
+
+      if (DEFAULT_API_URL && DEFAULT_API_URL.indexOf("PASTE_URL") === -1) {
+        return DEFAULT_API_URL.trim();
+      }
+
+      return "";
+    }
+
+    function getApiToken() {
+      return localStorage.getItem("cpp_ide_api_token") || "";
+    }
+
+    function openSettings() {
+      document.getElementById("apiUrlInput").value = getApiUrl();
+      document.getElementById("apiTokenInput").value = getApiToken();
+      document.getElementById("modalBackdrop").classList.add("show");
+    }
+
+    function closeSettings() {
+      document.getElementById("modalBackdrop").classList.remove("show");
+    }
+
+    function saveSettings() {
+      const url = document.getElementById("apiUrlInput").value.trim();
+      const token = document.getElementById("apiTokenInput").value.trim();
+
+      if (url.indexOf("PASTE_URL") !== -1) {
+        showToast("URL masih berupa placeholder. Ganti dengan URL Web App Apps Script.");
+        return;
+      }
+
+      localStorage.setItem("cpp_ide_api_url", url);
+      localStorage.setItem("cpp_ide_api_token", token);
+
+      closeSettings();
+      showToast("Pengaturan disimpan.");
+      setStatus("Pengaturan disimpan.");
+      loadSnippets(true);
+    }
+
+    async function testConnection() {
+      try {
+        setStatus("Menguji koneksi...");
+        const data = await apiRequest("ping");
+        showToast("Backend terhubung. Compiler: " + data.compiler);
+        setStatus("Backend terhubung.");
+      } catch (err) {
+        showToast(err.message);
+        setStatus(err.message);
+      }
+    }
+
+    async function apiRequest(action, payload = {}) {
+      const url = getApiUrl();
+
+      if (!url) {
+        openSettings();
+        throw new Error("URL Apps Script belum diisi.");
+      }
+
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 90000);
+
+      try {
+        const response = await fetch(url, {
+          method: "POST",
+          redirect: "follow",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify({
+            action: action,
+            token: getApiToken(),
+            ...payload
+          }),
+          signal: controller.signal
+        });
+
+        const text = await response.text();
+
+        let data;
+
+        try {
+          data = JSON.parse(text);
+        } catch (err) {
+          throw new Error("Backend tidak mengembalikan JSON. Pastikan URL Apps Script benar dan deployment Web App aktif.");
+        }
+
+        if (!data.ok) {
+          throw new Error(data.message || "Terjadi kesalahan pada backend.");
+        }
+
+        return data;
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    function setActionsLoading(loading) {
+      document.querySelectorAll(".actions button").forEach(button => {
+        button.disabled = loading;
+      });
+    }
+
+    async function loadSnippets(silent) {
+      try {
+        setStatus("Memuat snippet...");
+        const data = await apiRequest("list");
+        state.snippets = data.snippets || [];
+        renderSnippets();
+        setStatus("Snippet dimuat.");
+      } catch (err) {
+        renderSnippets();
+        setStatus(err.message);
+
+        if (!silent) {
+          showToast(err.message);
+        }
+      }
+    }
+
+    function renderSnippets() {
+      const list = document.getElementById("snippetList");
+      list.innerHTML = "";
+
+      if (!state.snippets.length) {
+        list.innerHTML = '<div class="empty">Belum ada snippet tersimpan.</div>';
+        return;
+      }
+
+      state.snippets.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "item";
+
+        const left = document.createElement("div");
+        left.className = "item-left";
+
+        const title = document.createElement("div");
+        title.className = "item-title";
+        title.textContent = item.title || "Tanpa judul";
+
+        const meta = document.createElement("div");
+        meta.className = "item-meta";
+        meta.textContent = [item.tags, formatDateTime(item.updatedAt)].filter(Boolean).join(" - ");
+
+        left.appendChild(title);
+        left.appendChild(meta);
+
+        const actions = document.createElement("div");
+        actions.className = "item-actions";
+
+        const openBtn = document.createElement("button");
+        openBtn.className = "button ghost small";
+        openBtn.textContent = "Buka";
+        openBtn.addEventListener("click", () => openSnippet(item.id));
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "button danger small";
+        deleteBtn.textContent = "Hapus";
+        deleteBtn.addEventListener("click", () => deleteSnippet(item.id));
+
+        actions.appendChild(openBtn);
+        actions.appendChild(deleteBtn);
+
+        row.appendChild(left);
+        row.appendChild(actions);
+
+        list.appendChild(row);
+      });
+    }
+
+    async function openSnippet(id) {
+      try {
+        setStatus("Membuka snippet...");
+        const data = await apiRequest("get", { id: id });
+
+        state.currentId = data.snippet.id;
+        document.getElementById("title").value = data.snippet.title || "";
+        document.getElementById("tags").value = data.snippet.tags || "";
+        document.getElementById("code").value = data.snippet.code || "";
+
+        updateLineNumbers();
+        setTab("editor");
+        setStatus("Snippet dibuka.");
+      } catch (err) {
+        showToast(err.message);
+        setStatus(err.message);
+      }
+    }
+
+    async function saveCurrent() {
+      try {
+        setActionsLoading(true);
+        setStatus("Menyimpan snippet...");
+
+        const payload = {
+          id: state.currentId || "",
+          title: document.getElementById("title").value.trim() || "Tanpa judul",
+          tags: document.getElementById("tags").value.trim(),
+          code: document.getElementById("code").value
+        };
+
+        const data = await apiRequest("save", payload);
+        state.currentId = data.id;
+
+        await loadSnippets(true);
+        showToast("Snippet tersimpan.");
+        setStatus("Snippet tersimpan.");
+      } catch (err) {
+        showToast(err.message);
+        setStatus(err.message);
+      } finally {
+        setActionsLoading(false);
+      }
+    }
+
+    async function deleteSnippet(id) {
+      if (!confirm("Hapus snippet ini?")) {
+        return;
+      }
+
+      try {
+        setActionsLoading(true);
+        setStatus("Menghapus snippet...");
+
+        await apiRequest("delete", { id: id });
+
+        if (state.currentId === id) {
+          state.currentId = null;
+        }
+
+        await loadSnippets(true);
+        showToast("Snippet dihapus.");
+        setStatus("Snippet dihapus.");
+      } catch (err) {
+        showToast(err.message);
+        setStatus(err.message);
+      } finally {
+        setActionsLoading(false);
+      }
+    }
+
+    function newSnippet() {
+      state.currentId = null;
+      document.getElementById("title").value = "";
+      document.getElementById("tags").value = "";
+      document.getElementById("code").value = DEFAULT_CODE;
+      updateLineNumbers();
+      setTab("editor");
+      setStatus("Snippet baru disiapkan.");
+    }
+
+    async function runCurrent() {
+      try {
+        setActionsLoading(true);
+        setStatus("Menjalankan kode...");
+
+        const code = document.getElementById("code").value;
+        const stdin = document.getElementById("stdin").value;
+
+        const data = await apiRequest("run", {
+          code: code,
+          stdin: stdin
+        });
+
+        renderRunResult(data);
+        setTab("console");
+
+        if (data.success) {
+          showToast("Program selesai.");
+          setStatus("Program selesai.");
+        } else {
+          showToast("Program selesai dengan error atau output error.");
+          setStatus("Program selesai dengan error atau output error.");
+        }
+      } catch (err) {
+        showToast(err.message);
+        setStatus(err.message);
+      } finally {
+        setActionsLoading(false);
+      }
+    }
+
+    function renderRunResult(data) {
+      const output = document.getElementById("output");
+
+      let text = "";
+
+      if (data.stage) {
+        text += "Stage: " + data.stage + "\n";
+      }
+
+      if (typeof data.exitCode === "number") {
+        text += "Exit code: " + data.exitCode + "\n";
+      }
+
+      if (text) {
+        text += "\n";
+      }
+
+      if (data.compileOutput && data.stage !== "compile") {
+        text += "Compile output:\n" + data.compileOutput + "\n\n";
+      }
+
+      if (data.output) {
+        text += data.output;
+      }
+
+      if (data.error) {
+        if (data.output) {
+          text += "\n";
+        }
+        text += data.error;
+      }
+
+      if (!data.output && !data.error) {
+        text += data.success
+          ? "Program selesai tanpa output."
+          : "Program selesai dengan error.";
+      }
+
+      output.textContent = text;
+      output.classList.remove("ok", "err");
+      output.classList.add(data.success ? "ok" : "err");
+    }
+
+    function clearOutput() {
+      const output = document.getElementById("output");
+      output.textContent = "Output akan muncul di sini.";
+      output.classList.remove("ok", "err");
+    }
+
+    function formatDateTime(value) {
+      if (!value) {
+        return "";
+      }
+
+      const date = new Date(value);
+
+      if (isNaN(date.getTime())) {
+        return value;
+      }
+
+      return date.toLocaleString("id-ID");
+    }
+
+    function setStatus(text) {
+      document.getElementById("statusBar").textContent = text;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+
+      setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2600);
+    }
+  </script>
+</body>
+</html>
